@@ -24,6 +24,8 @@ import Footer from "../components/Footer.astro";
     width={56}
     height={56}
     decoding="async"
+    loading="eager"
+    fetchpriority="high"
     class="fixed bottom-4 right-4 z-50 hidden w-10 h-10 sm:w-11 sm:h-11 lg:block lg:w-14 lg:h-14 rounded-full object-cover"
   />
 
@@ -121,33 +123,6 @@ import Footer from "../components/Footer.astro";
       label.innerText = original;
     });
   });
-
-  if (!reduceMotion) {
-    const revealRows = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal-row]"));
-    revealRows.forEach((row) => {
-      row.style.opacity = "0";
-      row.style.transform = "translateX(-15px)";
-    });
-
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const row = entry.target as HTMLElement;
-          row.animate(
-            [
-              { opacity: 0, transform: "translateX(-15px)" },
-              { opacity: 1, transform: "translateX(0)" },
-            ],
-            { duration: 300, easing: "ease-out", fill: "forwards" },
-          );
-          observer.unobserve(row);
-        });
-      },
-      { rootMargin: "0px 0px -8%", threshold: 0.05 },
-    );
-    revealRows.forEach((row) => revealObserver.observe(row));
-  }
 
   const phrases = ["build", "design", "ship", "think", "feel"];
   const typeText = document.querySelector<HTMLElement>("[data-type-text]");

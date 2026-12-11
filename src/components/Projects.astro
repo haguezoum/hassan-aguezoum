@@ -37,7 +37,6 @@ const externalIcon = `M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3Zm5 16H5
           id={`editorial-project-${project.id}`}
           data-project
           data-stack-entry
-          data-reveal-row
           class="group py-6 sm:py-7 lg:py-8 px-4 sm:px-6 lg:px-8 hover:bg-neutral-900/10 transition-[background-color,opacity] duration-300"
         >
           <div class="flex flex-col gap-4">
@@ -128,7 +127,7 @@ const externalIcon = `M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3Zm5 16H5
                       alt={`Preview of ${project.name}`}
                       width={640}
                       height={400}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       fetchpriority="low"
                       class="aspect-8/5 w-full object-cover transition duration-500 ease-out lg:grayscale lg:opacity-70 lg:group-hover:scale-[1.02] lg:group-hover:grayscale-0 lg:group-hover:opacity-100 motion-reduce:transition-none"
@@ -143,7 +142,7 @@ const externalIcon = `M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3Zm5 16H5
                       alt={`Preview of ${project.name}`}
                       width={640}
                       height={400}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       fetchpriority="low"
                       class="aspect-8/5 w-full object-cover transition duration-500 ease-out lg:grayscale lg:opacity-70 lg:group-hover:scale-[1.02] lg:group-hover:grayscale-0 lg:group-hover:opacity-100 motion-reduce:transition-none"
