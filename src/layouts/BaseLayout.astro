@@ -1,6 +1,7 @@
 ---
 import PostHog from "../components/posthog.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
+import FallingSnow from "../components/FallingSnow.astro";
 import "../index.css";
 
 interface Props {
@@ -203,5 +204,6 @@ const structuredData = Astro.props.jsonLd ?? {
   </head>
   <body>
     <slot />
+    <FallingSnow />
   </body>
 </html>

@@ -1,0 +1,117 @@
+---
+/**
+ * Falling snow — an in-house canvas effect, no dependencies.
+ *
+ * ON / OFF
+ * - Visitors: the snowflake button in the bottom-right corner (above the portrait).
+ * - You: comment out the <FallingSnow /> line in src/layouts/BaseLayout.astro.
+ *
+ * Tuning lives in the script below and in src/lib/snow.ts.
+ */
+---
+
+<div data-snow-effect>
+  <canvas
+    data-snow-canvas
+    class="pointer-events-none fixed inset-0 z-20 h-full w-full"
+    aria-hidden="true"
+  ></canvas>
+
+  <button
+    data-snow-toggle
+    data-state="on"
+    type="button"
+    aria-pressed="true"
+    aria-label="Turn snow off"
+    title="Turn snow off"
+    hidden
+    class="group fixed bottom-24 right-4 z-50 grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-black/70 text-white/35 backdrop-blur transition-colors hover:border-white/25 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 data-[state=on]:border-white/20 data-[state=on]:text-white lg:right-6 lg:h-9 lg:w-9"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="h-4 w-4"
+    >
+      <path d="M2 12h20" />
+      <path d="M12 2v20" />
+      <path d="m20 16-4-4 4-4" />
+      <path d="m4 8 4 4-4 4" />
+      <path d="m16 4-4 4-4-4" />
+      <path d="m8 20 4-4 4 4" />
+    </svg>
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-lime-400 opacity-0 transition-opacity group-data-[state=on]:opacity-100"
+    ></span>
+  </button>
+</div>
+
+<script>
+  import { createSnow } from "../lib/snow";
+
+  const STORAGE_KEY = "portfolio:snow";
+
+  // Ship it on by default. Set to false to start with the snow off; the
+  // button still lets visitors turn it back on.
+  const DEFAULT_ENABLED = true;
+
+  const root = document.querySelector<HTMLElement>("[data-snow-effect]");
+  const canvas = root?.querySelector<HTMLCanvasElement>("[data-snow-canvas]");
+  const toggle = root?.querySelector<HTMLButtonElement>("[data-snow-toggle]");
+
+  if (root && canvas && toggle) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Private mode / storage blocked: fall back to the default.
+    }
+
+    // Default: on, unless the visitor prefers reduced motion.
+    const initial = saved === "on" ? true : saved === "off" ? false : DEFAULT_ENABLED && !reduceMotion;
+
+    const snow = createSnow({
+      canvas,
+      wind: 0.12,
+      speed: 1,
+      density: 1,
+      ground: true,
+    });
+
+    const render = (enabled: boolean) => {
+      toggle.dataset.state = enabled ? "on" : "off";
+      toggle.setAttribute("aria-pressed", String(enabled));
+      toggle.setAttribute("aria-label", enabled ? "Turn snow off" : "Turn snow on");
+      toggle.title = enabled ? "Turn snow off" : "Turn snow on";
+      if (enabled) snow.start();
+      else snow.stop();
+    };
+
+    const setEnabled = (enabled: boolean) => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
+      } catch {
+        // The choice just won't persist; the effect still toggles.
+      }
+      render(enabled);
+      window.posthog?.capture("snow_toggled", { enabled });
+    };
+
+    toggle.hidden = false;
+    render(initial);
+
+    toggle.addEventListener("click", () => {
+      setEnabled(toggle.dataset.state !== "on");
+    });
+
+    // Release the canvas loop when the page is left or restored from bfcache.
+    window.addEventListener("pagehide", () => snow.destroy(), { once: true });
+  }
+</script>
